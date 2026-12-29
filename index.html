@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171a20">
+<meta name="description" content="A free, offline fantasy roleplaying adventure.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>The Forgotten Realms — Prototype</title>
+<style>
+:root{--bg:#111318;--panel:#1b1f28;--panel2:#242a35;--line:#394150;--text:#eee9df;--muted:#a9a397;--gold:#d8b46a;--green:#8bc59a;--red:#dc8585;--blue:#91b8df}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252b38 0,#111318 58%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#303847;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650}button:hover{border-color:var(--gold);background:#3a4352}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:#8b6831;border-color:#c59a50;color:#fff7e7}button.danger{background:#552d34;border-color:#8b4851}button.ghost{background:transparent}
+header{padding:22px 16px 12px;text-align:center}header h1{font-family:Georgia,serif;letter-spacing:.06em;color:#e6c887;font-size:clamp(26px,5vw,42px);margin:0}header p{margin:5px 0;color:var(--muted)}
+main{width:min(1050px,100%);margin:auto;padding:12px 14px 40px}.panel{background:linear-gradient(145deg,rgba(35,40,51,.97),rgba(24,28,36,.97));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 34px #0003;margin-bottom:14px}
+h2,h3{font-family:Georgia,serif;color:#e5c987;margin:0 0 10px}h2{font-size:24px}h3{font-size:18px}
+.sub{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;color:#d8d2c7;font-weight:650;margin:10px 0 5px}input,select{width:100%;background:#12151b;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:9px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#141820;border:1px solid #303846;border-radius:10px;padding:9px;text-align:center}.stat b{display:block;color:var(--gold);font-size:20px}.stat span{font-size:12px;color:var(--muted)}
+.topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}
+.health{height:9px;background:#101319;border-radius:9px;overflow:hidden;margin-top:5px}.health i{display:block;height:100%;background:linear-gradient(90deg,#8a3e45,#d67b6f)}
+.log{background:#11151b;border:1px solid #303846;border-radius:10px;padding:12px;min-height:120px;max-height:280px;overflow:auto}.log p{margin:0 0 8px}.log p:last-child{margin:0}.good{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}
+.card{background:#171b23;border:1px solid #343d4b;border-radius:12px;padding:12px}.card strong{color:#e8d4a4}.muted{color:var(--muted)}
+.hidden{display:none!important}.footer{text-align:center;color:#777;font-size:12px;padding:12px}
+@media(max-width:620px){.grid,.three{grid-template-columns:1fr}.panel{padding:13px}header{padding-top:16px}.stats{grid-template-columns:repeat(3,1fr)}button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header><h1>THE FORGOTTEN REALMS</h1><p>A free, offline fantasy roleplaying adventure</p></header>
+<main>
+<section id="creator" class="panel">
+<h2>Begin your legend</h2>
+<p class="sub">Create a character. Your progress is saved locally on this device. No account, ads, purchases, or internet connection required.</p>
+<div class="grid">
+<div><label for="heroName">Character name</label><input id="heroName" maxlength="20" placeholder="Enter a name" value="Aerin"></div>
+<div><label for="race">Ancestry</label><select id="race"><option value="Human">Human — adaptable</option><option value="Elf">Elf — keen senses</option><option value="Dwarf">Dwarf — hardy</option><option value="Halfling">Halfling — nimble</option><option value="Orc">Orc — powerful</option><option value="Tiefling">Tiefling — infernal spark</option></select></div>
+<div><label for="heroClass">Calling</label><select id="heroClass"><option value="Warrior">Warrior — arms and armor</option><option value="Mage">Mage — arcane force</option><option value="Rogue">Rogue — cunning and precision</option><option value="Cleric">Cleric — healing and wards</option><option value="Ranger">Ranger — bow and wilderness</option><option value="Druid">Druid — nature magic</option></select></div>
+<div><label for="background">Background</label><select id="background"><option>Wanderer</option><option>Apprentice</option><option>Outcast</option><option>Soldier</option><option>Healer</option><option>Thief</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="createBtn">Create character</button><button id="continueBtn" class="hidden">Continue saved game</button><button id="eraseBtn" class="ghost hidden">Delete saved game</button></div>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel">
+<div class="topbar"><div><h2 id="heroTitle">Adventurer</h2><div class="sub" id="heroMeta"></div></div><div class="pill" id="levelPill">Level 1</div></div>
+<div class="grid" style="margin-top:12px">
+<div><div class="topbar"><b>Health</b><span id="hpText" class="sub"></span></div><div class="health"><i id="hpBar"></i></div></div>
+<div><div class="topbar"><b>Mana</b><span id="mpText" class="sub"></span></div><div class="health"><i id="mpBar" style="background:linear-gradient(90deg,#315b8a,#7fb9e9)"></i></div></div>
+</div>
+<div class="stats" style="margin-top:13px" id="statGrid"></div>
+<div class="topbar" style="margin-top:12px"><span class="pill" id="xpText">0 / 100 XP</span><span class="pill" id="goldText">0 gold</span><span class="pill" id="locText">Eldoria</span></div>
+</div>
+
+<div id="explorePanel" class="panel">
+<h2 id="placeTitle">Eldoria — The Wayfarer's Rest</h2>
+<p id="placeDesc">Rain taps against the tavern windows. Beyond the town palisade, the old road disappears into the Ashenwood. Rumors speak of missing travelers and pale lights between the trees.</p>
+<div class="actions">
+<button class="primary" id="exploreBtn">Explore the outskirts</button>
+<button id="restBtn">Rest at the inn (5 gold)</button>
+<button id="townBtn">Visit the market</button>
+<button id="questBtn">Check the notice board</button>
+</div>
+</div>
+
+<div id="combatPanel" class="panel hidden">
+<div class="topbar"><h2 id="enemyName">Enemy</h2><span class="pill" id="enemyStatus">Hostile</span></div>
+<p id="enemyDesc" class="sub"></p>
+<div class="topbar"><b>Enemy health</b><span id="enemyHpText" class="sub"></span></div><div class="health"><i id="enemyHpBar"></i></div>
+<div class="actions" id="combatActions">
+<button class="primary" id="attackBtn">Attack</button><button id="skillBtn">Class ability</button><button id="potionBtn">Use healing potion</button><button id="defendBtn">Defend</button><button class="danger" id="fleeBtn">Attempt escape</button>
+</div>
+<p class="sub" id="combatHint">A d20 is rolled for attacks. Higher skill and good preparation improve your odds.</p>
+</div>
+
+<div class="grid">
+<div class="panel"><h3>Adventure log</h3><div class="log" id="log"><p>The road awaits.</p></div></div>
+<div class="panel"><h3>Satchel &amp; journal</h3><div id="inventory"></div><div class="actions"><button id="saveBtn">Save game</button><button id="journalBtn">Journal</button></div></div>
+</div>
+<div class="panel"><h3>Quick actions</h3><div class="actions"><button id="characterBtn">Character sheet</button><button id="mapBtn">World map</button><button id="menuBtn">Main menu</button></div><div id="extraInfo" class="sub" style="margin-top:10px"></div></div>
+</section>
+<div class="footer">Prototype build 0.1 · All game data stays in your browser's local storage.</div>
+</main>
+<script>
+const KEY='forgotten_realms_save_v1';
+let hero=null, enemy=null, defending=false, questStage=0;
+const $=id=>document.getElementById(id);
+const rand=n=>Math.floor(Math.random()*n)+1;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const raceBonus={Human:{str:1,dex:1,con:1,int:1,wis:1,cha:1},Elf:{dex:2,int:1,wis:1},Dwarf:{con:2,str:1,wis:1},Halfling:{dex:2,cha:1,wis:1},Orc:{str:2,con:2,cha:-1},Tiefling:{int:2,cha:1,dex:1}};
+const classStats={Warrior:{str:3,con:2,hp:34,mp:8,weapon:'Iron longsword',skill:'Cleave'},Mage:{int:3,wis:2,hp:23,mp:28,weapon:'Ashwood staff',skill:'Arcane bolt'},Rogue:{dex:3,cha:1,hp:27,mp:12,weapon:'Paired daggers',skill:'Quick strike'},Cleric:{wis:3,con:1,hp:30,mp:22,weapon:'Oak mace',skill:'Radiant smite'},Ranger:{dex:2,wis:2,hp:29,mp:14,weapon:'Hunting bow',skill:'Marked shot'},Druid:{wis:3,int:1,hp:27,mp:23,weapon:'Thornwood staff',skill:'Entangling roots'}};
+const names=['Ashen wolf','Roadside bandit','Mossback goblin','Grave-touched','Cave spider'];
+function log(msg,cls=''){const p=document.createElement('p');p.innerHTML=msg; if(cls)p.className=cls;$('log').prepend(p)}
+function save(){if(!hero)return;localStorage.setItem(KEY,JSON.stringify({hero,questStage}));log('Your progress has been saved to this device.','good');render()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.hero){hero=d.hero;questStage=d.questStage||0;startGame();log('Welcome back, '+hero.name+'. Your adventure resumes.','good')}}catch(e){}}
+function create(){let name=$('heroName').value.trim()||'Nameless';let race=$('race').value,cls=$('heroClass').value,bg=$('background').value;let base={str:10,dex:10,con:10,int:10,wis:10,cha:10};let cb=classStats[cls],rb=raceBonus[race]||{};for(let k in base)base[k]+=(rb[k]||0)+(cb[k]||0);hero={name,race,cls,bg,stats:base,level:1,xp:0,gold:18,hp:cb.hp, maxHp:cb.hp,mp:cb.mp,maxMp:cb.mp,attack:4+Math.floor((base.str+base.dex-20)/4),defense:11+Math.floor((base.dex-10)/2),potions:2,weapon:cb.weapon,skill:cb.skill,location:'Eldoria',kills:0,items:['Travel cloak',cb.weapon,'2 healing potions'],quests:[],turns:0};questStage=0;localStorage.setItem(KEY,JSON.stringify({hero,questStage}));startGame();log('You arrive in Eldoria with '+hero.gold+' gold and a weapon suited to your calling. Your story begins.','good')}
+function startGame(){$('creator').classList.add('hidden');$('game').classList.remove('hidden');render()}
+function render(){if(!hero)return;$('heroTitle').textContent=hero.name;$('heroMeta').textContent=hero.race+' '+hero.cls+' · '+hero.bg;$('levelPill').textContent='Level '+hero.level;$('hpText').textContent=hero.hp+' / '+hero.maxHp;$('hpBar').style.width=(100*hero.hp/hero.maxHp)+'%';$('mpText').textContent=hero.mp+' / '+hero.maxMp;$('mpBar').style.width=(100*hero.mp/hero.maxMp)+'%';$('xpText').textContent=hero.xp+' / '+(hero.level*100)+' XP';$('goldText').textContent=hero.gold+' gold';$('locText').textContent=hero.location;$('statGrid').innerHTML=Object.entries(hero.stats).map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k.toUpperCase()}</span></div>`).join('');$('inventory').innerHTML=`<p><strong>${hero.weapon}</strong> <span class="muted">· equipped</span></p><p>Healing potions: <strong>${hero.potions}</strong></p><p class="sub">${hero.items.join(' · ')}</p><p class="sub">Enemies defeated: ${hero.kills}</p>`;if(enemy)renderEnemy()}
+function enemyRoll(){const i=rand(names.length)-1;let level=hero.level;let hp=14+level*5+rand(8);return {name:names[i],hp,maxHp:hp,attack:3+level+rand(3),defense:10+level+rand(3),xp:25+level*12,gold:4+rand(8),type:i}}
+function explore(){if(enemy)return;hero.turns++;let r=rand(100);if(r<=64){enemy=enemyRoll();$('combatPanel').classList.remove('hidden');log('You leave the safety of town. '+enemy.name+' emerges from the shadows!','bad');$('enemyDesc').textContent='A dangerous creature blocks your path. Read its movements and choose your actions carefully.';renderEnemy()}else if(r<=82){let g=5+rand(12);hero.gold+=g;log('You discover a weathered satchel beneath a fallen cart. Inside: '+g+' gold.','good')}else if(r<=93){hero.potions++;hero.items.push('Healing potion');log('You find an intact healing potion tucked into an old shrine.','good')}else{let damage=rand(5);hero.hp=Math.max(1,hero.hp-damage);log('A concealed snare catches your leg. You take '+damage+' damage.','bad')}render();autoSave()}
+function renderEnemy(){$('enemyName').textContent=enemy.name;$('enemyHpText').textContent=enemy.hp+' / '+enemy.maxHp;$('enemyHpBar').style.width=(100*enemy.hp/enemy.maxHp)+'%';}
+function d20(){return rand(20)}
+function playerAttack(mult=1,bonus=0,label='attack'){if(!enemy)return;let roll=d20(),total=roll+hero.attack+bonus;if(roll===20||total>=enemy.defense){let dmg=Math.max(1,rand(6)+Math.floor(hero.stats.str/3)+hero.level+bonus);if(roll===20)dmg*=2;enemy.hp-=Math.floor(dmg*mult);log(`You ${label}: d20 ${roll} + ${hero.attack+bonus} = ${total}. <b>${roll===20?'Critical hit! ':''}${Math.floor(dmg*mult)} damage.</b>`,'good')}else log(`You ${label}: d20 ${roll} + ${hero.attack+bonus} = ${total}. Your attack misses.`,'bad');if(enemy.hp<=0){win();return}enemyTurn();render();autoSave()}
+function ability(){if(!enemy)return;let cost=hero.cls==='Warrior'?0:6;if(hero.mp<cost){log('Not enough mana.','bad');return}hero.mp-=cost;let bonus=3,dmg=rand(8)+hero.level+Math.floor((hero.stats.int+hero.stats.wis)/5);if(hero.cls==='Warrior')dmg+=4;if(hero.cls==='Rogue')dmg+=5;if(hero.cls==='Ranger')dmg+=3;enemy.hp-=dmg;log(`${hero.skill} strikes true for <b>${dmg} damage</b>.`,'good');if(enemy.hp<=0){win();return}enemyTurn();render();autoSave()}
+function enemyTurn(){if(!enemy)return;let roll=d20(),total=roll+enemy.attack;if(defending){total-=5;defending=false}if(total>=hero.defense){let dmg=rand(5)+Math.floor(enemy.attack/2);hero.hp-=dmg;log(`${enemy.name} hits you for ${dmg} damage.`,'bad')}else log(`${enemy.name} attacks but misses.`);if(hero.hp<=0){hero.hp=1;hero.gold=Math.max(0,hero.gold-5);log('You collapse and are dragged back to the inn. You lose 5 gold, but survive.','bad');enemy=null;$('combatPanel').classList.add('hidden')}render()}
+function win(){let e=enemy;enemy=null;$('combatPanel').classList.add('hidden');hero.xp+=e.xp;hero.gold+=e.gold;hero.kills++;log(`Victory! ${e.name} defeated. You gain ${e.xp} XP and ${e.gold} gold.`,'good');if(hero.xp>=hero.level*100){hero.xp-=hero.level*100;hero.level++;hero.maxHp+=6;hero.maxMp+=4;hero.hp=hero.maxHp;hero.mp=hero.maxMp;hero.attack++;hero.defense++;log(`<b>LEVEL UP!</b> You are now level ${hero.level}. Your strength grows.`,'gold')}render();autoSave()}
+function potion(){if(!hero.potions){log('You have no healing potions.','bad');return}if(hero.hp===hero.maxHp){log('Your health is already full.');return}hero.potions--;let heal=18+hero.level*2;hero.hp=Math.min(hero.maxHp,hero.hp+heal);log('You drink a healing potion and recover '+heal+' health.','good');enemyTurn();render();autoSave()}
+function defend(){if(!enemy)return;defending=true;log('You brace for the next attack. Your defense increases this turn.');enemyTurn();render();autoSave()}
+function flee(){if(!enemy)return;let r=d20()+Math.floor(hero.stats.dex/2);if(r>=14){log('You escape and retreat toward town.','good');enemy=null;$('combatPanel').classList.add('hidden')}else{log('You fail to escape!','bad');enemyTurn()}render();autoSave()}
+function rest(){if(hero.gold<5){log('You need 5 gold to pay for an inn room.','bad');return}hero.gold-=5;hero.hp=hero.maxHp;hero.mp=hero.maxMp;log('A warm meal and a safe bed restore your health and mana.','good');render();autoSave()}
+function market(){let choice=confirm('Market stall: Buy a healing potion for 8 gold?');if(choice){if(hero.gold<8)log('Not enough gold.','bad');else{hero.gold-=8;hero.potions++;hero.items.push('Healing potion');log('You purchase a healing potion.','good');render();autoSave()}}}
+function quest(){if(questStage===0){questStage=1;hero.quests.push('The Missing Courier');log('<b>New quest: The Missing Courier.</b> A courier vanished on the Ashenwood road. Search the outskirts and defeat the threat to learn what happened.','gold')}else if(questStage===1){if(hero.kills>=1){questStage=2;hero.xp+=50;hero.gold+=20;log('<b>Quest complete: The Missing Courier.</b> Your report earns 50 XP and 20 gold.','good')}else log('The notice board still asks for news of the missing courier. Explore the outskirts and face the danger first.')}else log('The courier is safe, and the notice board has no new work yet. More quests will arrive in later builds.');render();autoSave()}
+function autoSave(){localStorage.setItem(KEY,JSON.stringify({hero,questStage}))}
+$('createBtn').onclick=create;$('continueBtn').onclick=load;$('eraseBtn').onclick=()=>{if(confirm('Permanently delete your local save?')){localStorage.removeItem(KEY);location.reload()}};
+$('exploreBtn').onclick=explore;$('restBtn').onclick=rest;$('townBtn').onclick=market;$('questBtn').onclick=quest;$('attackBtn').onclick=()=>playerAttack();$('skillBtn').onclick=ability;$('potionBtn').onclick=potion;$('defendBtn').onclick=defend;$('fleeBtn').onclick=flee;$('saveBtn').onclick=save;
+$('journalBtn').onclick=()=>{$('extraInfo').innerHTML='<b>Journal</b><br>Quest: '+(questStage===0?'No active quests':questStage===1?'The Missing Courier — investigate the Ashenwood road':'The Missing Courier — completed')+'<br>Defeated foes: '+hero.kills+'<br>Adventures taken: '+hero.turns};
+$('characterBtn').onclick=()=>{$('extraInfo').innerHTML='<b>Character sheet</b><br>'+hero.name+' · '+hero.race+' '+hero.cls+'<br>Attack: '+hero.attack+' · Defense: '+hero.defense+' · Weapon: '+hero.weapon+'<br>STR '+hero.stats.str+' / DEX '+hero.stats.dex+' / CON '+hero.stats.con+' / INT '+hero.stats.int+' / WIS '+hero.stats.wis+' / CHA '+hero.stats.cha};
+$('mapBtn').onclick=()=>{$('extraInfo').innerHTML='<b>Known world</b><br>◆ Eldoria — starting settlement<br>◇ Ashenwood — dangerous forest road (accessible)<br>◇ Iron Mountains — locked in this prototype<br>◇ Forsaken Lands — locked in this prototype'};
+$('menuBtn').onclick=()=>{if(confirm('Return to the title screen? Your current progress is autosaved.')){autoSave();$('game').classList.add('hidden');$('creator').classList.remove('hidden')}};
+$('creator').classList.toggle('hidden',false);if(localStorage.getItem(KEY)){$('continueBtn').classList.remove('hidden');$('eraseBtn').classList.remove('hidden')}
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
