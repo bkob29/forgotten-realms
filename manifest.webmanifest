@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "The Forgotten Realms",
+  "short_name": "Forgotten Realms",
+  "description": "A free, offline fantasy roleplaying adventure.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111318",
+  "theme_color": "#171a20",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
